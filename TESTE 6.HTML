@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sistema Ponto Eletrônico - Reconhecimento Facial</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-info {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-purple {
+            background: #9f7aea;
+            color: white;
+        }
+
+        .btn-facial {
+            background: #38a169;
+            color: white;
+            font-size: 16px;
+            padding: 12px 24px;
+        }
+
+        .cam-container {
+            margin-top: 20px;
+            text-align: center;
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 15px;
+            border: 3px solid #667eea;
+            background: #000;
+            margin: 10px auto;
+        }
+
+        .status-area {
+            background: #edf2f7;
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .logs-area {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f7fafc;
+            color: #4a5568;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-warning {
+            background: #feebc8;
+            color: #7b341e;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .recording {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Sistema de Ponto Eletrônico com Reconhecimento Facial</h1>
+
+        <div class="dashboard">
+            <!-- Card Colaboradores -->
+            <div class="card">
+                <h2>👥 Colaboradores</h2>
+                <div class="btn-group">
+                    <button class="btn-primary" onclick="adicionarColaborador()">➕ Adicionar Colaborador</button>
+                    <button class="btn-info" onclick="editarColaborador()">✏️ Editar Colaborador</button>
+                    <button class="btn-danger" onclick="excluirColaborador()">🗑️ Excluir Colaborador</button>
+                </div>
+                <div style="overflow-x: auto; max-height: 300px; overflow-y: auto;">
+                    <table id="tabelaColaboradores">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome</th>
+                                <th>Face</th>
+                                <th>Status Hoje</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaColaboradores"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Card Cadastro Facial -->
+            <div class="card">
+                <h2>📸 Cadastro de Reconhecimento Facial</h2>
+                <select id="selectColabCadastro">
+                    <option value="">Selecione um colaborador</option>
+                </select>
+                <div class="cam-container">
+                    <video id="videoCadastro" autoplay playsinline></video>
+                    <div class="btn-group">
+                        <button class="btn-primary" onclick="iniciarCamCadastro()">📷 Iniciar Câmera</button>
+                        <button class="btn-success" onclick="cadastrarFace()">💾 Salvar Face</button>
+                        <button class="btn-danger" onclick="pararCamCadastro()">⏹️ Parar</button>
+                    </div>
+                </div>
+                <div id="statusCadastro" class="status-area"></div>
+            </div>
+
+            <!-- Card Reconhecimento Facial e Ponto -->
+            <div class="card">
+                <h2>🤖 Reconhecimento Facial - Registrar Ponto</h2>
+                <button class="btn-facial" id="btnReconhecimento" style="width: 100%; margin-bottom: 10px;">🎥 Iniciar Reconhecimento Facial</button>
+                <div class="cam-container" id="camReconhecimentoContainer" style="display: none;">
+                    <video id="videoReconhecimento" autoplay playsinline></video>
+                    <div class="btn-group">
+                        <button class="btn-danger" onclick="pararReconhecimento()">⏹️ Parar</button>
+                    </div>
+                </div>
+                <div id="statusReconhecimento" class="status-area"></div>
+                <div id="ultimoReconhecimento" class="status-area" style="background: #e6fffa;"></div>
+            </div>
+
+            <!-- Card Registros e Estatísticas -->
+            <div class="card">
+                <h2>📊 Estatísticas do Dia</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalHoje">0</div>
+                        <div>Pontos Hoje</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalGeral">0</div>
+                        <div>Total Geral</div>
+                    </div>
+                </div>
+                <h3>📋 Últimos Registros</h3>
+                <div id="listaPontos" class="logs-area"></div>
+                <button class="btn-purple" onclick="abrirModalTecnico()" style="width: 100%; margin-top: 10px;">⚙️ Parte Técnica Profissional</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Técnico -->
+    <div id="modalTecnico" class="modal">
+        <div class="modal-content">
+            <h2>⚙️ Painel Técnico Profissional</h2>
+            <div class="btn-group" style="flex-direction: column;">
+                <button class="btn-purple" onclick="backupDados()">💾 Backup (Salvar Dados)</button>
+                <button class="btn-success" onclick="exportarPDF()">📄 Exportar PDF</button>
+                <button class="btn-primary" onclick="imprimirRegistros()">🖨️ Imprimir Registros</button>
+                <button class="btn-info" onclick="exportarCSV()">📊 Exportar CSV</button>
+                <button class="btn-danger" onclick="fecharModalTecnico()">❌ Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ESTRUTURA DE DADOS ====================
+        let colaboradores = [];
+        let registrosPonto = [];
+        let nextId = 1;
+        
+        // Streams de vídeo
+        let streamCadastro = null;
+        let streamReconhecimento = null;
+        let reconhecimentoAtivo = false;
+        let intervaloReconhecimento = null;
+        
+        // Carregar dados do localStorage (HD/SSD)
+        function carregarDados() {
+            const savedColab = localStorage.getItem("ponto_colaboradores");
+            const savedRegistros = localStorage.getItem("ponto_registros");
+            const savedNextId = localStorage.getItem("ponto_nextId");
+            
+            if(savedColab) {
+                colaboradores = JSON.parse(savedColab);
+                nextId = colaboradores.length > 0 ? Math.max(...colaboradores.map(c => c.id)) + 1 : 1;
+            } else {
+                colaboradores = [];
+                nextId = 1;
+            }
+            
+            if(savedRegistros) {
+                registrosPonto = JSON.parse(savedRegistros);
+            } else {
+                registrosPonto = [];
+            }
+            
+            if(savedNextId) nextId = parseInt(savedNextId);
+            
+            atualizarUI();
+        }
+        
+        // Salvar dados automaticamente
+        function salvarDados() {
+            localStorage.setItem("ponto_colaboradores", JSON.stringify(colaboradores));
+            localStorage.setItem("ponto_registros", JSON.stringify(registrosPonto));
+            localStorage.setItem("ponto_nextId", nextId);
+        }
+        
+        // ==================== FUNÇÕES AUXILIARES ====================
+        function getDataHoje() {
+            return new Date().toLocaleDateString('pt-BR');
+        }
+        
+        function podeRegistrarPonto(idColab) {
+            const hoje = getDataHoje();
+            const registrosHoje = registrosPonto.filter(r => r.idColab === idColab && r.data === hoje);
+            return registrosHoje.length === 0;
+        }
+        
+        function registrarPonto(idColab, nome, origem) {
+            if(!podeRegistrarPonto(idColab)) {
+                return { sucesso: false, mensagem: `❌ ${nome} já registrou ponto hoje! Apenas 1 registro por dia.` };
+            }
+            
+            const agora = new Date();
+            const registro = {
+                id: registrosPonto.length + 1,
+                idColab: idColab,
+                nome: nome,
+                timestamp: agora.getTime(),
+                dataHora: agora.toLocaleString('pt-BR'),
+                data: getDataHoje(),
+                hora: agora.toLocaleTimeString('pt-BR'),
+                origem: origem
+            };
+            
+            registrosPonto.push(registro);
+            salvarDados();
+            atualizarUI();
+            
+            return { sucesso: true, mensagem: `✅ Ponto registrado para ${nome} às ${registro.dataHora}` };
+        }
+        
+        // ==================== FUNÇÕES COLABORADORES ====================
+        function adicionarColaborador() {
+            let nome = prompt("Nome completo do colaborador:");
+            if(!nome || !nome.trim()) return;
+            
+            let cargo = prompt("Cargo/Função:");
+            if(cargo === null) cargo = "";
+            
+            colaboradores.push({
+                id: nextId++,
+                nome: nome.trim(),
+                cargo: cargo.trim(),
+                faceData: null,
+                dataCadastro: new Date().toISOString()
+            });
+            
+            salvarDados();
+            atualizarUI();
+            alert(`✅ Colaborador ${nome} adicionado! Cadastre a face dele.`);
+        }
+        
+        function editarColaborador() {
+            if(colaboradores.length === 0) {
+                alert("Nenhum colaborador cadastrado!");
+                return;
+            }
+            
+            const lista = colaboradores.map(c => `${c.id} - ${c.nome}`).join("\n");
+            const id = prompt(`Digite o ID do colaborador para editar:\n\n${lista}`);
+            if(!id) return;
+            
+            const colab = colaboradores.find(c => c.id === parseInt(id));
+            if(!colab) {
+                alert("Colaborador não encontrado!");
+                return;
+            }
+            
+            const novoNome = prompt("Novo nome:", colab.nome);
+            if(novoNome && novoNome.trim()) colab.nome = novoNome.trim();
+            
+            const novoCargo = prompt("Novo cargo:", colab.cargo);
+            if(novoCargo !== null) colab.cargo = novoCargo.trim();
+            
+            salvarDados();
+            atualizarUI();
+            alert("✅ Colaborador atualizado!");
+        }
+        
+        function excluirColaborador() {
+            if(colaboradores.length === 0) {
+                alert("Nenhum colaborador cadastrado!");
+                return;
+            }
+            
+            const lista = colaboradores.map(c => `${c.id} - ${c.nome}`).join("\n");
+            const id = prompt(`Digite o ID do colaborador para excluir:\n\n${lista}`);
+            if(!id) return;
+            
+            const index = colaboradores.findIndex(c => c.id === parseInt(id));
+            if(index === -1) {
+                alert("Colaborador não encontrado!");
+                return;
+            }
+            
+            if(confirm(`Tem certeza que deseja excluir ${colaboradores[index].nome}?`)) {
+                colaboradores.splice(index, 1);
+                salvarDados();
+                atualizarUI();
+                alert("✅ Colaborador removido!");
+            }
+        }
+        
+        // ==================== CADASTRO FACIAL ====================
+        async function iniciarCamCadastro() {
+            if(streamCadastro) pararCamCadastro();
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                streamCadastro = stream;
+                document.getElementById('videoCadastro').srcObject = stream;
+                document.getElementById('statusCadastro').innerHTML = "✅ Câmera ativa. Posicione o rosto e clique em 'Salvar Face'.";
+            } catch(err) {
+                document.getElementById('statusCadastro').innerHTML = "❌ Erro ao acessar câmera: " + err.message;
+            }
+        }
+        
+        function pararCamCadastro() {
+            if(streamCadastro) {
+                streamCadastro.getTracks().forEach(track => track.stop());
+                streamCadastro = null;
+                document.getElementById('videoCadastro').srcObject = null;
+                document.getElementById('statusCadastro').innerHTML = "📷 Câmera desligada.";
+            }
+        }
+        
+        function cadastrarFace() {
+            const select = document.getElementById('selectColabCadastro');
+            const colabId = parseInt(select.value);
+            
+            if(!colabId) {
+                alert("Selecione um colaborador!");
+                return;
+            }
+            
+            const colab = colaboradores.find(c => c.id === colabId);
+            if(!colab) return;
+            
+            if(!streamCadastro || !document.getElementById('videoCadastro').videoWidth) {
+                alert("Inicie a câmera primeiro!");
+                return;
+            }
+            
+            const video = document.getElementById('videoCadastro');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            
+            colab.faceData = canvas.toDataURL('image/jpeg', 0.8);
+            salvarDados();
+            atualizarUI();
+            
+            document.getElementById('statusCadastro').innerHTML = `✅ Face cadastrada com sucesso para ${colab.nome}!`;
+            pararCamCadastro();
+        }
+        
+        // ==================== RECONHECIMENTO FACIAL ====================
+        function compareFaces(imgData1, imgData2) {
+            return new Promise((resolve) => {
+                if(!imgData1 || !imgData2) {
+                    resolve(0);
+                    return;
+                }
+                
+                const img1 = new Image();
+                const img2 = new Image();
+                let loaded = 0;
+                
+                img1.onload = () => { loaded++; if(loaded === 2) process(); };
+                img2.onload = () => { loaded++; if(loaded === 2) process(); };
+                img1.src = imgData1;
+                img2.src = imgData2;
+                
+                function process() {
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    const size = 50;
+                    canvas.width = size;
+                    canvas.height = size;
+                    
+                    ctx.drawImage(img1, 0, 0, size, size);
+                    const data1 = ctx.getImageData(0, 0, size, size).data;
+                    
+                    ctx.drawImage(img2, 0, 0, size, size);
+                    const data2 = ctx.getImageData(0, 0, size, size).data;
+                    
+                    let diff = 0;
+                    for(let i = 0; i < data1.length; i += 4) {
+                        diff += Math.abs(data1[i] - data2[i]);
+                        diff += Math.abs(data1[i+1] - data2[i+1]);
+                        diff += Math.abs(data1[i+2] - data2[i+2]);
+                    }
+                    
+                    const maxDiff = 255 * 3 * size * size;
+                    const similarity = 1 - (diff / maxDiff);
+                    resolve(similarity);
+                }
+            });
+        }
+        
+        async function reconhecerFace() {
+            if(!streamReconhecimento || !document.getElementById('videoReconhecimento').videoWidth) return;
+            
+            const video = document.getElementById('videoReconhecimento');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            const frameAtual = canvas.toDataURL('image/jpeg', 0.7);
+            
+            let melhorMatch = null;
+            let melhorSimilaridade = 0;
+            
+            for(const colab of colaboradores) {
+                if(colab.faceData) {
+                    const similaridade = await compareFaces(frameAtual, colab.faceData);
+                    if(similaridade > melhorSimilaridade && similaridade > 0.65) {
+                        melhorSimilaridade = similaridade;
+                        melhorMatch = colab;
+                    }
+                }
+            }
+            
+            if(melhorMatch) {
+                const resultado = registrarPonto(melhorMatch.id, melhorMatch.nome, "facial");
+                document.getElementById('statusReconhecimento').innerHTML = resultado.mensagem;
+                document.getElementById('ultimoReconhecimento').innerHTML = `👤 Reconhecido: ${melhorMatch.nome} (${(melhorSimilaridade*100).toFixed(1)}% de confiança)`;
+                
+                if(resultado.sucesso) {
+                    document.getElementById('videoReconhecimento').classList.add('recording');
+                    setTimeout(() => {
+                        document.getElementById('videoReconhecimento').classList.remove('recording');
+                        pararReconhecimento();
+                    }, 2000);
+                }
+            } else {
+                document.getElementById('statusReconhecimento').innerHTML = "🔍 Nenhum rosto reconhecido. Aproxime-se da câmera.";
+            }
+        }
+        
+        async function iniciarReconhecimento() {
+            if(streamReconhecimento) pararReconhecimento();
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                streamReconhecimento = stream;
+                document.getElementById('videoReconhecimento').srcObject = stream;
+                document.getElementById('camReconhecimentoContainer').style.display = 'block';
+                document.getElementById('btnReconhecimento').style.display = 'none';
+                
+                reconhecimentoAtivo = true;
+                if(intervaloReconhecimento) clearInterval(intervaloReconhecimento);
+                intervaloReconhecimento = setInterval(() => {
+                    if(reconhecimentoAtivo) reconhecerFace();
+                }, 2000);
+                
+                document.getElementById('statusReconhecimento').innerHTML = "🎥 Reconhecimento ativo! Aguardando detecção facial...";
+            } catch(err) {
+                document.getElementById('statusReconhecimento').innerHTML = "❌ Erro ao acessar câmera: " + err.message;
+            }
+        }
+        
+        function pararReconhecimento() {
+            if(intervaloReconhecimento) {
+                clearInterval(intervaloReconhecimento);
+                intervaloReconhecimento = null;
+            }
+            if(streamReconhecimento) {
+                streamReconhecimento.getTracks().forEach(track => track.stop());
+                streamReconhecimento = null;
+            }
+            document.getElementById('videoReconhecimento').srcObject = null;
+            document.getElementById('camReconhecimentoContainer').style.display = 'none';
+            document.getElementById('btnReconhecimento').style.display = 'block';
+            reconhecimentoAtivo = false;
+            document.getElementById('statusReconhecimento').innerHTML = "⏹️ Reconhecimento encerrado.";
+        }
+        
+        // ==================== UI ATUALIZAÇÃO ====================
+        function atualizarUI() {
+            // Atualizar lista de colaboradores
+            const tbody = document.getElementById('listaColaboradores');
+            tbody.innerHTML = '';
+            const hoje = getDataHoje();
+            
+            colaboradores.forEach(colab => {
+                const registrosHoje = registrosPonto.filter(r => r.idColab === colab.id && r.data === hoje);
+                const statusHoje = registrosHoje.length > 0 ? '<span class="badge badge-success">✅ Ponto registrado</span>' : '<span class="badge badge-warning">⏳ Pendente</span>';
+                
+                const row = tbody.insertRow();
+                row.insertCell(0).innerText = colab.id;
+                row.insertCell(1).innerText = colab.nome;
+                row.insertCell(2).innerHTML = colab.faceData ? '✅ Sim' : '❌ Não';
+                row.insertCell(3).innerHTML = statusHoje;
+            });
+            
+            // Atualizar select de cadastro
+            const select = document.getElementById('selectColabCadastro');
+            select.innerHTML = '<option value="">Selecione um colaborador</option>';
+            colaboradores.forEach(colab => {
+                const option = document.createElement('option');
+                option.value = colab.id;
+                option.textContent = `${colab.nome} - ${colab.faceData ? 'Face cadastrada' : 'Sem face'}`;
+                select.appendChild(option);
+            });
+            
+            // Atualizar registros de ponto
+            const listaPontos = document.getElementById('listaPontos');
+            if(registrosPonto.length === 0) {
+                listaPontos.innerHTML = 'Nenhum registro de ponto ainda.';
+            } else {
+                const reversed = [...registrosPonto].reverse();
+                listaPontos.innerHTML = reversed.slice(0, 15).map(r => 
+                    `📅 ${r.dataHora} | 👤 ${r.nome} | ${r.origem === 'facial' ? '🤖 Reconhecimento Facial' : '✋ Manual'}`
+                ).join('<hr>');
+            }
+            
+            // Atualizar estatísticas
+            const pontosHoje = registrosPonto.filter(r => r.data === hoje);
+            document.getElementById('totalHoje').innerText = pontosHoje.length;
+            document.getElementById('totalGeral').innerText = registrosPonto.length;
+        }
+        
+        // ==================== PARTE TÉCNICA ====================
+        function abrirModalTecnico() {
+            document.getElementById('modalTecnico').style.display = 'flex';
+        }
+        
+        function fecharModalTecnico() {
+            document.getElementById('modalTecnico').style.display = 'none';
+        }
+        
+        function backupDados() {
+            const dados = {
+                colaboradores: colaboradores,
+                registrosPonto: registrosPonto,
+                dataBackup: new Date().toISOString()
+            };
+            const json = JSON.stringify(dados, null, 2);
+            const blob = new Blob([json], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_ponto_${new Date().toISOString().slice(0,19)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ Backup realizado com sucesso!');
+        }
+        
+        function exportarPDF() {
+            const html = gerarHTMLRelatorio();
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.document.close();
+            win.print();
+        }
+        
+        function imprimirRegistros() {
+            const html = gerarHTMLRelatorio();
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.document.close();
+            win.print();
+        }
+        
+        function exportarCSV() {
+            let csv = [['ID', 'Nome', 'Data/Hora', 'Data', 'Origem']];
+            registrosPonto.forEach(r => {
+                csv.push([r.idColab, r.nome, r.dataHora, r.data, r.origem]);
+            });
+            const csvContent = csv.map(row => row.join(',')).join('\n');
+            const blob = new Blob(['\uFEFF' + csvContent], {type: 'text/csv;charset=utf-8;'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pontos_${new Date().toISOString().slice(0,19)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            alert('✅ CSV exportado com sucesso!');
+        }
+        
+        function gerarHTMLRelatorio() {
+            const hoje = getDataHoje();
+            const pontosHoje = registrosPonto.filter(r => r.data === hoje);
+            
+            return `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Relatório de Pontos</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 40px; }
+                        h1 { color: #667eea; }
+                        table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        th { background: #667eea; color: white; }
+                        .total { margin-top: 20px; font-size: 18px; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <h1>📊 Relatório de Pontos</h1>
+                    <p>Gerado em: ${new Date().toLocaleString()}</p>
+                    <h2>Pontos de Hoje (${hoje})</h2>
+                    <table>
+                        <tr><th>ID</th><th>Nome</th><th>Horário</th><th>Origem</th></tr>
+                        ${pontosHoje.map(r => `<tr><td>${r.idColab}</td><td>${r.nome}</td><td>${r.hora}</td><td>${r.origem === 'facial' ? 'Reconhecimento Facial' : 'Manual'}</td></tr>`).join('')}
+                    </table>
+                    <p class="total">Total de pontos hoje: ${pontosHoje.length}</p>
+                    <p class="total">Total geral de registros: ${registrosPonto.length}</p>
+                    <h2>Histórico Completo</h2>
+                    <table>
+                        <tr><th>ID</th><th>Nome</th><th>Data/Hora</th><th>Origem</th></tr>
+                        ${registrosPonto.map(r => `<tr><td>${r.idColab}</td><td>${r.nome}</td><td>${r.dataHora}</td><td>${r.origem === 'facial' ? 'Reconhecimento Facial' : 'Manual'}</td></tr>`).join('')}
+                    </table>
+                </body>
+                </html>
+            `;
+        }
+        
+        // ==================== EVENTOS ====================
+        document.getElementById('btnReconhecimento').onclick = iniciarReconhecimento;
+        
+        // Salvar dados ao fechar a página
+        window.addEventListener('beforeunload', () => {
+            salvarDados();
+            if(streamCadastro) pararCamCadastro();
+            if(streamReconhecimento) pararReconhecimento();
+        });
+        
+        // Salvar periodicamente
+        setInterval(() => salvarDados(), 5000);
+        
+        // Inicializar
+        carregarDados();
+    </script>
+</body>
+</html>
